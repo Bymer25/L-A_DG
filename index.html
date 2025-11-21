@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Джэй Уокер - Мастер Молний | Ninjago</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&family=Permanent+Marker&family=Tilt+Neon&display=swap" rel="stylesheet">
+    
+    <!-- React CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel для JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Стили -->
+    <link rel="stylesheet" href="Джэй.css">
+    
+    <style>
+        /* Стили для авторизации */
+        .auth-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 15, 43, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .auth-modal {
+            background: rgba(30, 35, 70, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            border: 2px solid #ff9800;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            animation: modalAppear 0.5s ease-out;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .auth-modal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ffeb3b, #ff9800, #ff5722);
+        }
+
+        .ninja-icon {
+            font-size: 4rem;
+            color: #ff9800;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .auth-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ffeb3b, #ff9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Permanent Marker', cursive;
+        }
+
+        .auth-subtitle {
+            color: #bbdefb;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #e3f2fd;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .auth-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 180px;
+            justify-content: center;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff9800, #ff5722);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+
+        .btn-no {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e3f2fd;
+            border: 2px solid #ff9800;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e3f2fd;
+            border: 2px solid #bbdefb;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #ff9800, #ff5722);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 152, 0, 0.6);
+        }
+
+        .reason-section {
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reason-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ff9800;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e3f2fd;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        .reason-input::placeholder {
+            color: #bbdefb;
+        }
+
+        .reason-input:focus {
+            outline: none;
+            border-color: #ffeb3b;
+            box-shadow: 0 0 10px rgba(255, 235, 59, 0.3);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #bbdefb;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #ff5722;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .error-message {
+            color: #ff5722;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0f2b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .ninja-loader {
+            text-align: center;
+        }
+        
+        .loader-text {
+            color: #ff9800;
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: 'Tilt Neon', sans-serif;
+        }
+
+        /* Скрыть контент до авторизации */
+        .main-content {
+            display: none;
+        }
+
+        .main-content.authenticated {
+            display: block;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .auth-modal {
+                padding: 30px 20px;
+            }
+            
+            .auth-title {
+                font-size: 2rem;
+            }
+            
+            .buttons-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .auth-btn {
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- Подключаем JSX файлы в правильном порядке -->
+    <script type="text/babel" src="js/AuthProvider.jsx"></script>
+    <script type="text/babel" src="js/AuthModal.jsx"></script>
+    <script type="text/babel" src="js/MainContent.jsx"></script>
+    <script type="text/babel" src="js/App.jsx"></script>
+
+    <script type="text/babel">
+        // AuthContext
+        const AuthContext = React.createContext();
+
+        const useAuth = () => {
+            const context = React.useContext(AuthContext);
+            if (!context) {
+                throw new Error('useAuth must be used within an AuthProvider');
+            }
+            return context;
+        };
+
+        const AuthProvider = ({ children }) => {
+            const [isAuthenticated, setIsAuthenticated] = React.useState(false);
+            const [user, setUser] = React.useState(null);
+            const [loading, setLoading] = React.useState(true);
+
+            React.useEffect(() => {
+                const authStatus = localStorage.getItem('ninjagoAuthenticated');
+                const userData = localStorage.getItem('ninjagoUserData');
+                
+                if (authStatus === 'true' && userData) {
+                    setIsAuthenticated(true);
+                    setUser(JSON.parse(userData));
+                }
+                setLoading(false);
+            }, []);
+
+            const login = (userData) => {
+                localStorage.setItem('ninjagoAuthenticated', 'true');
+                localStorage.setItem('ninjagoUserData', JSON.stringify(userData));
+                setIsAuthenticated(true);
+                setUser(userData);
+            };
+
+            const logout = () => {
+                localStorage.removeItem('ninjagoAuthenticated');
+                localStorage.removeItem('ninjagoUserData');
+                localStorage.removeItem('ninjagoUserChoice');
+                localStorage.removeItem('ninjagoVisitReason');
+                setIsAuthenticated(false);
+                setUser(null);
+            };
+
+            const value = {
+                isAuthenticated,
+                user,
+                login,
+                logout,
+                loading
+            };
+
+            return React.createElement(
+                AuthContext.Provider,
+                { value: value },
+                children
+            );
+        };
+
+        // AuthModal Component
+        const AuthModal = () => {
+            const { login } = useAuth();
+            const [currentStep, setCurrentStep] = React.useState(1);
+            const [userChoice, setUserChoice] = React.useState('');
+            const [visitReason, setVisitReason] = React.useState('');
+            const [error, setError] = React.useState('');
+
+            const handleChoice = (choice) => {
+                setUserChoice(choice);
+                setCurrentStep(2);
+            };
+
+            const handleSubmit = () => {
+                if (!visitReason.trim()) {
+                    setError('Пожалуйста, напишите причину вашего визита!');
+                    return;
+                }
+
+                const userData = {
+                    choice: userChoice,
+                    reason: visitReason,
+                    loginDate: new Date().toISOString()
+                };
+
+                login(userData);
+            };
+
+            const handleClose = () => {
+                window.location.href = 'https://google.com';
+            };
+
+            return React.createElement(
+                'div',
+                { className: 'auth-modal-overlay' },
+                React.createElement(
+                    'div',
+                    { className: 'auth-modal' },
+                    React.createElement(
+                        'div',
+                        { className: 'ninja-icon' },
+                        React.createElement('i', { className: 'fas fa-user-ninja' })
+                    ),
+                    
+                    React.createElement(
+                        'h1',
+                        { className: 'auth-title' },
+                        'NINJAGO FAN ZONE'
+                    ),
+                    React.createElement(
+                        'p',
+                        { className: 'auth-subtitle' },
+                        'Территория настоящих поклонников ниндзя!'
+                    ),
+
+                    currentStep === 1 && React.createElement(
+                        'div',
+                        { className: 'question-section' },
+                        React.createElement(
+                            'div',
+                            { className: 'question' },
+                            'Ты любишь Лего Ниндзяго?'
+                        ),
+                        React.createElement(
+                            'div',
+                            { className: 'buttons-container' },
+                            React.createElement(
+                                'button',
+                                {
+                                    className: 'auth-btn btn-yes',
+                                    onClick: () => handleChoice('yes')
+                                },
+                                React.createElement('i', { className: 'fas fa-check' }),
+                                'Да, обожаю!'
+                            ),
+                            React.createElement(
+                                'button',
+                                {
+                                    className: 'auth-btn btn-no',
+                                    onClick: () => handleChoice('no')
+                                },
+                                React.createElement('i', { className: 'fas fa-times' }),
+                                'Нет, не очень'
+                            )
+                        )
+                    ),
+
+                    currentStep === 2 && React.createElement(
+                        'div',
+                        { className: 'reason-section' },
+                        React.createElement(
+                            'div',
+                            { className: 'question' },
+                            userChoice === 'yes' 
+                                ? 'Расскажи, что тебе нравится в Ниндзяго?' 
+                                : 'Зачем ты сюда зашел?'
+                        ),
+                        React.createElement('textarea', {
+                            className: 'reason-input',
+                            placeholder: userChoice === 'yes' 
+                                ? 'Поделись своими впечатлениями о сериале...' 
+                                : 'Напиши причину твоего визита...',
+                            value: visitReason,
+                            onChange: (e) => {
+                                setVisitReason(e.target.value);
+                                setError('');
+                            },
+                            rows: 4
+                        }),
+                        error && React.createElement(
+                            'div',
+                            { className: 'error-message' },
+                            error
+                        ),
+                        React.createElement(
+                            'div',
+                            { className: 'modal-buttons' },
+                            React.createElement(
+                                'button',
+                                {
+                                    className: 'auth-btn btn-back',
+                                    onClick: () => setCurrentStep(1)
+                                },
+                                React.createElement('i', { className: 'fas fa-arrow-left' }),
+                                'Назад'
+                            ),
+                            React.createElement(
+                                'button',
+                                {
+                                    className: 'auth-btn btn-submit',
+                                    onClick: handleSubmit
+                                },
+                                React.createElement('i', { className: 'fas fa-paper-plane' }),
+                                'Войти'
+                            )
+                        )
+                    ),
+
+                    React.createElement(
+                        'button',
+                        {
+                            className: 'close-btn',
+                            onClick: handleClose
+                        },
+                        React.createElement('i', { className: 'fas fa-times' })
+                    )
+                )
+            );
+        };
+
+        // MainContent Component
+        const MainContent = () => {
+            const { user, logout } = useAuth();
+
+            const handleLogout = (e) => {
+                e.preventDefault();
+                if (confirm('Точно хочешь выйти из зоны ниндзя?')) {
+                    logout();
+                }
+            };
+
+            const openWindow = () => {
+                window.open(
+                    "https://evenserial.ru/lego_ninjago_masters_of_spinjitzu-3029.html", 
+                    "blank", 
+                    "width=800,height=600"
+                );
+            };
+
+            React.useEffect(() => {
+                // Скрыть лоадер после загрузки
+                const loader = document.getElementById('loader');
+                if (loader) {
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                    }, 300);
+                }
+
+                // Анимация статистики
+                setTimeout(() => {
+                    document.querySelectorAll('.stat-fill').forEach(bar => {
+                        const value = bar.getAttribute('data-value');
+                        bar.style.width = value + '%';
+                    });
+                }, 500);
+            }, []);
+
+            return React.createElement(
+                'div',
+                { className: 'main-content authenticated' },
+                
+                // Loading Screen
+                React.createElement(
+                    'div',
+                    { className: 'loader', id: 'loader' },
+                    React.createElement(
+                        'div',
+                        { className: 'ninja-loader' },
+                        React.createElement(
+                            'div',
+                            { className: 'loader-text' },
+                            'Загрузка энергии молнии...'
+                        )
+                    )
+                ),
+
+                // Navigation
+                React.createElement(
+                    'nav',
+                    { className: 'topnav' },
+                    React.createElement(
+                        'div',
+                        { className: 'nav-container' },
+                        React.createElement(
+                            'a',
+                            { 
+                                href: 'index.html', 
+                                className: 'nav-link active' 
+                            },
+                            React.createElement('i', { className: 'fas fa-bolt' }),
+                            React.createElement('span', null, 'ГЛАВНАЯ')
+                        ),
+                        React.createElement(
+                            'a',
+                            { 
+                                href: '../ДЖЭЙ С НИЕЙ/Джэй с Нией.html', 
+                                className: 'nav-link' 
+                            },
+                            React.createElement('i', { className: 'fas fa-heart' }),
+                            React.createElement('span', null, 'ДЖЭЙ С НИЕЙ')
+                        ),
+                        React.createElement(
+                            'a',
+                            { 
+                                href: '../Джэй с Коулом/Джэй с Коулом.html', 
+                                className: 'nav-link' 
+                            },
+                            React.createElement('i', { className: 'fas fa-users' }),
+                            React.createElement('span', null, 'ДЖЭЙ С КОУЛОМ')
+                        ),
+                        React.createElement(
+                            'a',
+                            { 
+                                href: '../ЛЕГО НИНДЗЯГО/NINJAGO.html', 
+                                className: 'nav-link' 
+                            },
+                            React.createElement('i', { className: 'fas fa-music' }),
+                            React.createElement('span', null, 'МУЗЫКА')
+                        ),
+                        React.createElement(
+                            'a',
+                            { 
+                                href: 'https://vk.com/special2007', 
+                                className: 'nav-link' 
+                            },
+                            React.createElement('i', { className: 'fas fa-address-book' }),
+                            React.createElement('span', null, 'КОНТАКТЫ')
+                        ),
+                        React.createElement(
+                            'a',
+                            { 
+                                href: '#', 
+                                className: 'nav-link logout-btn', 
+                                onClick: handleLogout 
+                            },
+                            React.createElement('i', { className: 'fas fa-sign-out-alt' }),
+                            React.createElement('span', null, 'ВЫХОД')
+                        )
+                    )
+                ),
+
+                // Video Background
+                React.createElement('video', {
+                    autoPlay: true,
+                    loop: true,
+                    muted: true,
+                    className: 'bgvideo',
+                    id: 'bgvideo'
+                }, React.createElement('source', { src: 'n3hb7.mp4', type: 'video/mp4' })),
+
+                // Hero Section
+                React.createElement(
+                    'section',
+                    { className: 'hero-section' },
+                    React.createElement(
+                        'div',
+                        { className: 'hero-content' },
+                        React.createElement(
+                            'h1',
+                            { className: 'hero-title' },
+                            React.createElement(
+                                'span',
+                                { className: 'title-main' },
+                                'ДЖЭЙ УОКЕР'
+                            ),
+                            React.createElement(
+                                'span',
+                                { className: 'title-sub' },
+                                'МАСТЕР МОЛНИЙ'
+                            )
+                        ),
+                        React.createElement(
+                            'p',
+                            { className: 'hero-description' },
+                            'Самый энергичный и остроумный ниндзя команды. Мастер электричества с золотым сердцем и стальной волей.'
+                        ),
+                        React.createElement(
+                            'div',
+                            { className: 'hero-buttons' },
+                            React.createElement(
+                                'a',
+                                { 
+                                    href: 'https://ninjago.fandom.com/ru/wiki/Джей_Уокер', 
+                                    className: 'cta-button primary', 
+                                    target: '_blank' 
+                                },
+                                React.createElement('i', { className: 'fas fa-book' }),
+                                'УЗНАТЬ БОЛЬШЕ'
+                            ),
+                            React.createElement(
+                                'button',
+                                { 
+                                    className: 'cta-button secondary', 
+                                    onClick: openWindow 
+                                },
+                                React.createElement('i', { className: 'fas fa-play' }),
+                                'СМОТРЕТЬ СЕРИАЛ'
+                            )
+                        ),
+                        React.createElement(
+                            'div',
+                            { className: 'scroll-indicator' },
+                            React.createElement('i', { className: 'fas fa-chevron-down' }),
+                            React.createElement('span', null, 'Листайте вниз')
+                        )
+                    )
+                ),
+
+                // Gallery Section
+                React.createElement(
+                    'section',
+                    { className: 'gallery-section', id: 'gallery' },
+                    React.createElement(
+                        'div',
+                        { className: 'container' },
+                        React.createElement(
+                            'div',
+                            { className: 'section-header' },
+                            React.createElement(
+                                'h2',
+                                { className: 'section-title' },
+                                'ГАЛЕРЕЯ ДЖЭЯ'
+                            ),
+                            React.createElement(
+                                'p',
+                                { className: 'section-subtitle' },
+                                'Разные облики и моменты Мастера Молний'
+                            )
+                        ),
+                        React.createElement(
+                            'div',
+                            { className: 'gallery-grid' },
+                            React.createElement(
+                                'div',
+                                { className: 'gallery-card' },
+                                React.createElement(
+                                    'div',
+                                    { className: 'card-image' },
+                                    React.createElement('img', { 
+                                        src: 'img/maxresdefault.jpg', 
+                                        alt: 'Джэй в действии',
+                                        onError: (e) => {
+                                            e.target.src = 'https://images.unsplash.com/photo-1635805737707-575885ab0820?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';
+                                        }
+                                    }),
+                                    React.createElement(
+                                        'div',
+                                        { className: 'card-overlay' },
+                                        React.createElement(
+                                            'div',
+                                            { className: 'card-badge' },
+                                            'Энергия'
+                                        )
+                                    )
+                                ),
+                                React.createElement(
+                                    'div',
+                                    { className: 'card-content' },
+                                    React.createElement(
+                                        'h3',
+                                        { className: 'card-title' },
+                                        'ДЖЭЙ - МАСТЕР МОЛНИЙ'
+                                    ),
+                                    React.createElement(
+                                        'p',
+                                        { className: 'card-description' },
+                                        'В полной боевой готовности с силой молнии'
+                                    )
+                                )
+                            ),
+                            
+                            React.createElement(
+                                'div',
+                                { className: 'gallery-card' },
+                                React.createElement(
+                                    'div',
+                                    { className: 'card-image' },
+                                    React.createElement('img', { 
+                                        src: 'img/t4jpg.jpg', 
+                                        alt: 'Аватары Джэя',
+                                        onError: (e) => {
+                                            e.target.src = 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';
+                                        }
+                                    }),
+                                    React.createElement(
+                                        'div',
+                                        { className: 'card-overlay' },
+                                        React.createElement(
+                                            'div',
+                                            { className: 'card-badge' },
+                                            'Эволюция'
+                                        )
+                                    )
+                                ),
+                                React.createElement(
+                                    'div',
+                                    { className: 'card-content' },
+                                    React.createElement(
+                                        'h3',
+                                        { className: 'card-title' },
+                                        'РАЗНЫЕ АВАТАРЫ'
+                                    ),
+                                    React.createElement(
+                                        'p',
+                                        { className: 'card-description' },
+                                        'Все формы и превращения Джэя'
+                                    )
+                                )
+                            ),
+                            
+                            React.createElement(
+                                'div',
+                                { className: 'gallery-card' },
+                                React.createElement(
+                                    'div',
+                                    { className: 'card-image' },
+                                    React.createElement('img', { 
+                                        src: 'img/photo_5420401929491704779_y.jpg', 
+                                        alt: 'Истинный потенциал Джэя',
+                                        onError: (e) => {
+                                            e.target.src = 'https://images.unsplash.com/photo-1542751371-adc38448a05e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80';
+                                        }
+                                    }),
+                                    React.createElement(
+                                        'div',
+                                        { className: 'card-overlay' },
+                                        React.createElement(
+                                            'div',
+                                            { className: 'card-badge' },
+                                            'Мощь'
+                                        )
+                                    )
+                                ),
+                                React.createElement(
+                                    'div',
+                                    { className: 'card-content' },
+                                    React.createElement(
+                                        'h3',
+                                        { className: 'card-title' },
+                                        'ИСТИННЫЙ ПОТЕНЦИАЛ'
+                                    ),
+                                    React.createElement(
+                                        'p',
+                                        { className: 'card-description' },
+                                        'Раскрытие полной силы молнии'
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ),
+
+                // Character Info Section
+                React.createElement(
+                    'section',
+                    { className: 'character-section', id: 'character' },
+                    React.createElement(
+                        'div',
+                        { className: 'container' },
+                        React.createElement(
+                            'div',
+                            { className: 'character-grid' },
+                            React.createElement(
+                                'div',
+                                { className: 'character-info' },
+                                React.createElement(
+                                    'h2',
+                                    { className: 'section-title' },
+                                    'О ПЕРСОНАЖЕ'
+                                ),
+                                React.createElement(
+                                    'div',
+                                    { className: 'character-details' },
+                                    React.createElement(
+                                        'div',
+                                        { className: 'detail-item' },
+                                        React.createElement('i', { className: 'fas fa-bolt' }),
+                                        React.createElement(
+                                            'div',
+                                            { className: 'detail-content' },
+                                            React.createElement('h4', null, 'Стихия'),
+                                            React.createElement('p', null, 'Молния')
+                                        )
+                                    ),
+                                    React.createElement(
+                                        'div',
+                                        { className: 'detail-item' },
+                                        React.createElement('i', { className: 'fas fa-shield-alt' }),
+                                        React.createElement(
+                                            'div',
+                                            { className: 'detail-content' },
+                                            React.createElement('h4', null, 'Оружие'),
+                                            React.createElement('p', null, 'Нунчаки, техномеч')
+                                        )
+                                    ),
+                                    React.createElement(
+                                        'div',
+                                        { className: 'detail-item' },
+                                        React.createElement('i', { className: 'fas fa-star' }),
+                                        React.createElement(
+                                            'div',
+                                            { className: 'detail-content' },
+                                            React.createElement('h4', null, 'Навыки'),
+                                            React.createElement('p', null, 'Изобретательство, электроника')
+                                        )
+                                    )
+                                ),
+                                
+                                React.createElement(
+                                    'div',
+                                    { className: 'character-bio' },
+                                    React.createElement(
+                                        'p',
+                                        null,
+                                        'Джэй Уокер — один из главных героев сериала "Лего Ниндзяго" и Мастер Молнии. Его энергия, смелость и остроумие делают его не только отличным ниндзя, но и верным другом для остальных членов команды.'
+                                    ),
+                                    React.createElement(
+                                        'p',
+                                        null,
+                                        'Как Мастер Молнии, Джэй обладает способностью управлять электрической энергией, создавать мощные разряды и использовать молнию как оружие. Его уникальные способности часто становятся решающим фактором в борьбе с врагами Ниндзяго.'
+                                    ),
+                                    React.createElement(
+                                        'p',
+                                        null,
+                                        'Помимо боевых навыков, Джэй проявляет таланты в изобретении и ремонте различных механизмов, что неоднократно помогало команде в критических ситуациях. Его оптимизм и чувство юмора помогают поддерживать боевой дух команды даже в самые трудные времена.'
+                                    )
+                                )
+                            ),
+                            
+                            React.createElement(
+                                'div',
+                                { className: 'character-stats' },
+                                React.createElement(
+                                    'div',
+                                    { className: 'stats-card' },
+                                    React.createElement(
+                                        'h3',
+                                        null,
+                                        'ХАРАКТЕРИСТИКИ'
+                                    ),
+                                    React.createElement(
+                                        'div',
+                                        { className: 'stat-bar' },
+                                        React.createElement('span', { className: 'stat-label' }, 'Сила'),
+                                        React.createElement(
+                                            'div',
+                                            { className: 'stat-progress' },
+                                            React.createElement('div', { className: 'stat-fill', 'data-value': '85' })
+                                        ),
+                                        React.createElement('span', { className: 'stat-value' }, '85%')
+                                    ),
+                                    React.createElement(
+                                        'div',
+                                        { className: 'stat-bar' },
+                                        React.createElement('span', { className: 'stat-label' }, 'Скорость'),
+                                        React.createElement(
+                                            'div',
+                                            { className: 'stat-progress' },
+                                            React.createElement('div', { className: 'stat-fill', 'data-value': '95' })
+                                        ),
+                                        React.createElement('span', { className: 'stat-value' }, '95%')
+                                    ),
+                                    React.createElement(
+                                        'div',
+                                        { className: 'stat-bar' },
+                                        React.createElement('span', { className: 'stat-label' }, 'Интеллект'),
+                                        React.createElement(
+                                            'div',
+                                            { className: 'stat-progress' },
+                                            React.createElement('div', { className: 'stat-fill', 'data-value': '90' })
+                                        ),
+                                        React.createElement('span', { className: 'stat-value' }, '90%')
+                                    ),
+                                    React.createElement(
+                                        'div',
+                                        { className: 'stat-bar' },
+                                        React.createElement('span', { className: 'stat-label' }, 'Юмор'),
+                                        React.createElement(
+                                            'div',
+                                            { className: 'stat-progress' },
+                                            React.createElement('div', { className: 'stat-fill', 'data-value': '100' })
+                                        ),
+                                        React.createElement('span', { className: 'stat-value' }, '100%')
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ),
+
+                // Quotes Section
+                React.createElement(
+                    'section',
+                    { className: 'quotes-section' },
+                    React.createElement(
+                        'div',
+                        { className: 'container' },
+                        React.createElement(
+                            'div',
+                            { className: 'quote-card' },
+                            React.createElement('i', { className: 'fas fa-quote-left' }),
+                            React.createElement(
+                                'blockquote',
+                                { className: 'quote-text' },
+                                '"Иногда нужно потерять всё, чтобы найти себя. Но пока у меня есть друзья, я никогда не буду один."'
+                            ),
+                            React.createElement(
+                                'cite',
+                                { className: 'quote-author' },
+                                '— Джэй Уокер'
+                            )
+                        )
+                    )
+                ),
+
+                // Footer
+                React.createElement(
+                    'footer',
+                    { className: 'footer' },
+                    React.createElement(
+                        'div',
+                        { className: 'container' },
+                        React.createElement(
+                            'div',
+                            { className: 'footer-content' },
+                            React.createElement(
+                                'div',
+                                { className: 'footer-section' },
+                                React.createElement(
+                                    'h3',
+                                    null,
+                                    'NINJAGO FAN SITE'
+                                ),
+                                React.createElement(
+                                    'p',
+                                    null,
+                                    'Фан-сайт, посвященный самому энергичному ниндзя - Джэю Уокеру'
+                                ),
+                                React.createElement(
+                                    'div',
+                                    { className: 'social-links' },
+                                    React.createElement(
+                                        'a',
+                                        { href: '#', className: 'social-link' },
+                                        React.createElement('i', { className: 'fab fa-vk' })
+                                    ),
+                                    React.createElement(
+                                        'a',
+                                        { href: '#', className: 'social-link' },
+                                        React.createElement('i', { className: 'fab fa-youtube' })
+                                    ),
+                                    React.createElement(
+                                        'a',
+                                        { href: '#', className: 'social-link' },
+                                        React.createElement('i', { className: 'fab fa-discord' })
+                                    )
+                                )
+                            ),
+                            
+                            React.createElement(
+                                'div',
+                                { className: 'footer-section' },
+                                React.createElement(
+                                    'h4',
+                                    null,
+                                    'Навигация'
+                                ),
+                                React.createElement(
+                                    'div',
+                                    { className: 'footer-links' },
+                                    React.createElement('a', { href: 'index.html' }, 'Главная'),
+                                    React.createElement('a', { href: '../ДЖЭЙ С НИЕЙ/Джэй с Нией.html' }, 'Джэй и Ния'),
+                                    React.createElement('a', { href: '../Джэй с Коулом/Джэй с Коулом.html' }, 'Джэй и Коул'),
+                                    React.createElement('a', { href: '../ЛЕГО НИНДЗЯГО/NINJAGO.html' }, 'Музыка')
+                                )
+                            ),
+                            
+                            React.createElement(
+                                'div',
+                                { className: 'footer-section' },
+                                React.createElement(
+                                    'h4',
+                                    null,
+                                    'Ресурсы'
+                                ),
+                                React.createElement(
+                                    'div',
+                                    { className: 'footer-links' },
+                                    React.createElement('a', { href: 'https://ninjago.fandom.com/ru/wiki/Джей_Уокер' }, 'Википедия'),
+                                    React.createElement('a', { href: 'https://www.lego.com/ru-ru/themes/ninjago' }, 'Официальный сайт'),
+                                    React.createElement('a', { href: 'https://vk.com/special2007' }, 'Наши контакты')
+                                )
+                            )
+                        ),
+                        
+                        React.createElement(
+                            'div',
+                            { className: 'footer-bottom' },
+                            React.createElement(
+                                'div',
+                                { className: 'copyright' },
+                                '© 2024 Фан-сайт Джэя Уокера из Лего Ниндзяго. Все права принадлежат их законным владельцам.'
+                            )
+                        )
+                    )
+                )
+            );
+        };
+
+        // AppContent Component
+        const AppContent = () => {
+            const { isAuthenticated, loading } = useAuth();
+
+            React.useEffect(() => {
+                if (!loading) {
+                    const loader = document.getElementById('loader');
+                    if (loader) {
+                        setTimeout(() => {
+                            loader.style.display = 'none';
+                        }, 300);
+                    }
+                }
+            }, [loading]);
+
+            if (loading) {
+                return React.createElement(
+                    'div',
+                    { className: 'loading-screen' },
+                    React.createElement(
+                        'div',
+                        { className: 'ninja-loader' },
+                        React.createElement(
+                            'div',
+                            { className: 'loader-text' },
+                            'Загрузка энергии молнии...'
+                        )
+                    )
+                );
+            }
+
+            return React.createElement(
+                React.Fragment,
+                null,
+                !isAuthenticated && React.createElement(AuthModal),
+                React.createElement(MainContent)
+            );
+        };
+
+        // App Component
+        const App = () => {
+            return React.createElement(
+                AuthProvider,
+                null,
+                React.createElement(AppContent)
+            );
+        };
+
+        // Инициализация React
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+</html>
